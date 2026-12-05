@@ -1,37 +1,101 @@
-name: Continuous Integration
+name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  validate-tap:
     runs-on: macos-latest
-    
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Go
-        uses: actions/setup-go@v4
+      - name: Link tap into Homebrew
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap_dir="$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          if brew commands --quiet | grep -qx 'trust'; then
+            brew trust endlesstrax/tap
+          fi
+
+      - name: Check Ruby syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(Formula/*.rb Casks/*.rb)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No Formula or Cask Ruby files present; skipping ruby -c."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            ruby -c "$f"
+          done
+
+      - name: Run brew style
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tap_dir="$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"
+          files=("${tap_dir}"/Formula/*.rb "${tap_dir}"/Casks/*.rb)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No Formula or Cask Ruby files present; skipping brew style."
+            exit 0
+          fi
+          brew style --except-cops FormulaAudit/ComponentsOrder "${files[@]}"
+
+      - name: Run brew audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew audit --tap=endlesstrax/tap --strict --os=macos --arch=all --except=version
+
+      - name: Install and test formulae
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          formulae=(Formula/*.rb)
+          if [[ ${#formulae[@]} -eq 0 ]]; then
+            echo "No formulae present; skipping brew install and brew test."
+            exit 0
+          fi
+          brew_prefix="$(brew --prefix)"
+          for f in "${formulae[@]}"; do
+            name="$(basename "$f" .rb)"
+            brew install --verbose "endlesstrax/tap/${name}"
+            brew test --verbose "endlesstrax/tap/${name}"
+            if [[ "$name" == "kura" ]]; then
+              test -s "${brew_prefix}/share/zsh/site-functions/_kura"
+              test -s "${brew_prefix}/etc/bash_completion.d/kura"
+              test -s "${brew_prefix}/share/fish/vendor_completions.d/kura.fish"
+            fi
+          done
+
+  lint-markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint Markdown files
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
         with:
-          go-version: '1.24'
-
-      - name: Install dependencies
-        run: |
-          brew update
-          # Install any required dependencies for testing
-      
-      - name: Run tests
-        run: |
-          # This would be implemented in a real scenario to:
-          # 1. Run unit tests
-          # 2. Run integration tests
-          echo "Running CI tests on macOS"
-          
-      - name: Validate formula
-        run: |
-          # This would validate the Homebrew formula
-          echo "Validating Homebrew formula"
+          globs: |
+            **/*.md
+            .github/**/*.md

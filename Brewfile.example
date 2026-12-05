@@ -1,0 +1,6 @@
+# Example Brewfile for bootstrapping a macOS machine with EndlessTrax tools.
+# Usage: brew bundle --file=Brewfile.example
+
+tap "endlesstrax/tap"
+
+brew "kura"

@@ -1,46 +1,91 @@
 # EndlessTrax Homebrew Tap
 
-This is my personal Homebrew tap that hosts CLI tools I develop.
+Personal macOS Homebrew tap for CLI tools published by EndlessTrax.
 
 ## Installation
+
+### Individual Tools
+
+```bash
+brew install endlesstrax/tap/kura
+```
+
+Formulas distribute prebuilt `darwin/arm64` and `darwin/amd64` binaries without requiring a local Go toolchain, and Homebrew automatically installs shell completions (`zsh`, `bash`, and `fish`).
+
+### Tap Explicitly
 
 ```bash
 brew tap endlesstrax/tap
 ```
 
+### Bootstrap via Brewfile
+
+Install all listed tools using [Brewfile.example](./Brewfile.example):
+
+```bash
+brew bundle --file=Brewfile.example
+```
+
 ## Available Tools
 
-- `kura` - Declarative macOS-native backup CLI for dotfiles and configs
+| Tool | Description | Status |
+| :--- | :--- | :--- |
+| [`kura`](https://github.com/EndlessTrax/kura) | Declarative macOS-native backup CLI for dotfiles and configs | Formula published automatically when `EndlessTrax/kura` tags `v0.1.0` |
 
-## Usage
+## Repository Layout
 
-### Installing individual tools:
+```text
+homebrew-tap/
+├── .github/
+│   ├── workflows/
+│   │   └── ci.yml           # macOS brew style/audit/install/test + Markdown lint
+│   ├── dependabot.yml
+│   └── pull_request_template.md
+├── Brewfile.example         # Example Brewfile for bootstrapping a new Mac
+├── Casks/                   # Optional directory for macOS GUI casks
+├── Formula/                 # Homebrew formulas updated from upstream tool releases
+├── AGENTS.md
+├── LICENSE
+└── README.md
+```
+
+## Automated Formula Updates
+
+Each tool repository owns its own build and release pipeline. For example, when [`EndlessTrax/kura`](https://github.com/EndlessTrax/kura) pushes a semver tag (`v*.*.*`), its release workflow:
+
+1. Cross-compiles static `CGO_ENABLED=0` binaries for `darwin/arm64` and `darwin/amd64`.
+2. Publishes tarballs (`kura_<version>_darwin_arm64.tar.gz`, `kura_<version>_darwin_amd64.tar.gz`) and `checksums.txt` to GitHub Releases.
+3. Renders the updated `Formula/kura.rb` with the new version and SHA256 checksums.
+4. Opens a `chore/kura-<tag>` pull request against `main` in this repository for CI validation and manual review before merge.
+
+## Local Validation
+
+To validate this tap locally on macOS (Homebrew 7+ requires trusting local third-party taps before loading their formulas):
+
 ```bash
-brew install endlesstrax/tap/kura
+tap_dir="$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"
+mkdir -p "$(dirname "$tap_dir")"
+ln -sfn "$PWD" "$tap_dir"
+brew trust endlesstrax/tap
+
+brew audit --tap=endlesstrax/tap --strict --os=macos --arch=all --except=version
 ```
 
-### Installing all tools:
+When formulas are present under `Formula/`, also verify style, installation, and tests:
+
 ```bash
-brew install endlesstrax/tap/endlesstrax-suite
+brew style --except-cops FormulaAudit/ComponentsOrder "${tap_dir}"/Formula/*.rb
+brew install --verbose endlesstrax/tap/kura
+brew test --verbose endlesstrax/tap/kura
 ```
 
-Or via a Brewfile:
-```ruby
-tap "endlesstrax/tap"
-brew "kura"
+To clean up the local tap link afterwards:
+
+```bash
+brew untrust endlesstrax/tap
+rm -f "$tap_dir"
 ```
 
-## Release Process
+## License
 
-This tap uses automated release workflows that:
-
-1. Cross-compile `kura` for both ARM64 and AMD64 architectures
-2. Package binaries with required files (LICENSE, README.md)
-3. Create GitHub releases with checksums
-4. Update the formula with new versions and SHA256 hashes
-5. Commit/push changes to this repository
-
-When a semver tag is pushed (e.g., `v0.1.0`), the release workflow will automatically:
-- Build binaries for both architectures
-- Create GitHub release with assets
-- Update Formula/kura.rb with new version and checksums
+MIT — see [LICENSE](./LICENSE).
