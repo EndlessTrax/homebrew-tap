@@ -28,6 +28,7 @@ jobs:
           mkdir -p "$(dirname "$tap_dir")"
           rm -rf "$tap_dir"
           ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          echo "TAP_DIR=${tap_dir}" >> "$GITHUB_ENV"
           if brew commands --quiet | grep -qx 'trust'; then
             brew trust endlesstrax/tap
           fi
@@ -37,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(Formula/*.rb Casks/*.rb)
+          files=("${TAP_DIR}"/Formula/*.rb "${TAP_DIR}"/Casks/*.rb)
           if [[ ${#files[@]} -eq 0 ]]; then
             echo "No Formula or Cask Ruby files present; skipping ruby -c."
             exit 0
@@ -51,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          tap_dir="$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"
-          files=("${tap_dir}"/Formula/*.rb "${tap_dir}"/Casks/*.rb)
+          # Use TAP_DIR paths so Homebrew loads tap_rubocop_style.yml and detects formula_tap/cask_tap.
+          files=("${TAP_DIR}"/Formula/*.rb "${TAP_DIR}"/Casks/*.rb)
           if [[ ${#files[@]} -eq 0 ]]; then
             echo "No Formula or Cask Ruby files present; skipping brew style."
             exit 0
@@ -72,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          formulae=(Formula/*.rb)
+          formulae=("${TAP_DIR}"/Formula/*.rb)
           if [[ ${#formulae[@]} -eq 0 ]]; then
             echo "No formulae present; skipping brew install and brew test."
             exit 0
