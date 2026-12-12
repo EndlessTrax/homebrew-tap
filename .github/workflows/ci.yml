@@ -63,6 +63,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Keep --except=version: suppresses ResourceAuditor#audit_version's redundant-version
+          # check for formulae declaring an explicit `version` matching their URLs (e.g. kura).
           brew audit --tap=endlesstrax/tap --strict --os=macos --arch=all --except=version
 
       - name: Install and test formulae
