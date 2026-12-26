@@ -66,7 +66,9 @@ jobs:
           set -euo pipefail
           # Keep --except=version: suppresses ResourceAuditor#audit_version's redundant-version
           # check for formulae declaring an explicit `version` matching their URLs (e.g. kura).
-          brew audit --tap=endlesstrax/tap --strict --os=macos --arch=all --except=version
+          # Omit --os=macos: Homebrew 7.0.20+ resolves internal API JSON per simulated tag, and
+          # generic *_macos tags are not published on formulae.brew.sh.
+          brew audit --tap=endlesstrax/tap --strict --arch=all --except=version
 
       - name: Install and test formulae
         shell: bash

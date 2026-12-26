@@ -68,7 +68,7 @@ mkdir -p "$(dirname "$tap_dir")"
 ln -sfn "$PWD" "$tap_dir"
 brew trust endlesstrax/tap
 
-brew audit --tap=endlesstrax/tap --strict --os=macos --arch=all --except=version
+brew audit --tap=endlesstrax/tap --strict --arch=all --except=version
 ```
 
 When formulas are present under `Formula/`, also verify style, installation, and tests:
