@@ -1,8 +1,8 @@
 class OneMonokaiTerminal < Formula
   desc "Color profile for macOS Terminal.app and native Zsh prompt theme"
   homepage "https://github.com/EndlessTrax/one-monokai-terminal"
-  url "https://github.com/EndlessTrax/one-monokai-terminal/releases/download/v1.0.0/one-monokai-terminal-v1.0.0.tar.gz"
-  sha256 "74a7325447907cf5937e1066d189d4f78b11a9ecd550f46b4fc77b4882279a29"
+  url "https://github.com/EndlessTrax/one-monokai-terminal/releases/download/v1.1.0/one-monokai-terminal-v1.1.0.tar.gz"
+  sha256 "4e01654ba563ea1b426984e7eae87613ba2ff950193d459de27265d561148549"
   license "MIT"
 
   depends_on :macos
