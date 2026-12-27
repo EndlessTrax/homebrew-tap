@@ -1,6 +1,6 @@
 # EndlessTrax Homebrew Tap
 
-Personal macOS Homebrew tap for CLI tools published by EndlessTrax.
+Personal macOS Homebrew tap for CLI tools and macOS terminal utilities published by EndlessTrax.
 
 ## Installation
 
@@ -8,9 +8,10 @@ Personal macOS Homebrew tap for CLI tools published by EndlessTrax.
 
 ```bash
 brew install endlesstrax/tap/kura
+brew install endlesstrax/tap/one-monokai-terminal
 ```
 
-Formulas distribute prebuilt `darwin/arm64` and `darwin/amd64` binaries without requiring a local Go toolchain, and Homebrew automatically installs shell completions (`zsh`, `bash`, and `fish`).
+`kura` distributes prebuilt `darwin/arm64` and `darwin/amd64` binaries without requiring a local Go toolchain, and Homebrew automatically installs shell completions (`zsh`, `bash`, and `fish`). `one-monokai-terminal` installs macOS Terminal.app and Zsh theme assets into `pkgshare` along with a `zsh` `promptinit` function.
 
 ### Tap Explicitly
 
@@ -30,7 +31,8 @@ brew bundle --file=Brewfile.example
 
 | Tool | Description | Status |
 | :--- | :--- | :--- |
-| [`kura`](https://github.com/EndlessTrax/kura) | Declarative macOS-native backup CLI for dotfiles and configs | Formula published automatically when `EndlessTrax/kura` tags `v0.1.0` |
+| [`kura`](https://github.com/EndlessTrax/kura) | Declarative macOS-native backup CLI for dotfiles and configs | Published (`v0.1.0`); updated via automated release PRs |
+| [`one-monokai-terminal`](https://github.com/EndlessTrax/one-monokai-terminal) | Color profile for macOS Terminal.app and native Zsh prompt theme | Published (`v1.1.0`); updated via release PRs |
 
 ## Repository Layout
 
@@ -38,12 +40,16 @@ brew bundle --file=Brewfile.example
 homebrew-tap/
 ├── .github/
 │   ├── workflows/
-│   │   └── ci.yml           # macOS brew style/audit/install/test + Markdown lint
+│   │   └── ci.yml               # macOS brew style/audit/install/test + Markdown lint
+│   ├── .markdownlint-cli2.yaml  # Disables MD041 for .github Markdown templates
 │   ├── dependabot.yml
 │   └── pull_request_template.md
-├── Brewfile.example         # Example Brewfile for bootstrapping a new Mac
-├── Casks/                   # Optional directory for macOS GUI casks
-├── Formula/                 # Homebrew formulas updated from upstream tool releases
+├── .markdownlint-cli2.yaml      # Repository Markdown lint configuration
+├── Brewfile.example             # Example Brewfile for bootstrapping a new Mac
+├── Casks/                       # Optional directory for macOS GUI casks
+├── Formula/                     # Homebrew formulas updated from upstream tool releases
+│   ├── kura.rb
+│   └── one-monokai-terminal.rb
 ├── AGENTS.md
 ├── LICENSE
 └── README.md
@@ -58,6 +64,8 @@ Each tool repository owns its own build and release pipeline. For example, when 
 3. Renders the updated `Formula/kura.rb` with the new version and SHA256 checksums.
 4. Opens a `chore/kura-<tag>` pull request against `main` in this repository for CI validation and manual review before merge.
 
+Other published formulas (such as [`EndlessTrax/one-monokai-terminal`](https://github.com/EndlessTrax/one-monokai-terminal)) are likewise updated via versioned pull requests validated by CI before manual merge.
+
 ## Local Validation
 
 To validate this tap locally on macOS (Homebrew 7+ requires trusting local third-party taps before loading their formulas):
@@ -71,12 +79,17 @@ brew trust endlesstrax/tap
 brew audit --tap=endlesstrax/tap --strict --arch=all --except=version
 ```
 
-When formulas are present under `Formula/`, also verify style, installation, and tests:
+Verify Ruby syntax, style, installation, and tests for the formulas under `Formula/`:
 
 ```bash
+for f in "${tap_dir}"/Formula/*.rb; do
+  ruby -c "$f"
+done
 brew style --except-cops FormulaAudit/ComponentsOrder "${tap_dir}"/Formula/*.rb
 brew install --verbose endlesstrax/tap/kura
 brew test --verbose endlesstrax/tap/kura
+brew install --verbose endlesstrax/tap/one-monokai-terminal
+brew test --verbose endlesstrax/tap/one-monokai-terminal
 ```
 
 To clean up the local tap link afterwards:

@@ -11,9 +11,10 @@
 <!-- Paste exact verification commands run and their real observed output. -->
 
 - [ ] `ruby -c` passes for all `Formula/*.rb` and `Casks/*.rb` files
-- [ ] `brew style --except-cops FormulaAudit/ComponentsOrder "$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"/Formula/*.rb` passes
+- [ ] `brew style --except-cops FormulaAudit/ComponentsOrder "$(brew --repository)/Library/Taps/endlesstrax/homebrew-tap"/Formula/*.rb` passes (include `Casks/*.rb` when present)
 - [ ] `brew audit --tap=endlesstrax/tap --strict --arch=all --except=version` passes
 - [ ] `brew install` and `brew test` pass for affected formulae
+- [ ] Markdown lint (`markdownlint-cli2`) passes for `**/*.md` and `.github/**/*.md`
 
 ## Checklist
 
