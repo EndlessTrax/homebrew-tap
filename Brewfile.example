@@ -4,3 +4,4 @@
 tap "endlesstrax/tap"
 
 brew "kura"
+brew "one-monokai-terminal"
